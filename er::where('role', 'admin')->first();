@@ -1,0 +1,11 @@
+[90m= [39m[34;4mApp\Models\User[39;24m {#6741
+    [34mname[39m: "[32mAdmin[39m",
+    [34memail[39m: "[32mjose@gmail.com[39m",
+    #[33mpassword[39m: "[32m$2y$12$pvWu/M15iCIuPFp2KGnpDuyLk6LgIN/7qjbnGGkKEvSOxsem8TIfi[39m",
+    [34mrole[39m: "[32madmin[39m",
+    [34mupdated_at[39m: "[32m2026-02-10 14:31:07[39m",
+    [34mcreated_at[39m: "[32m2026-02-10 14:31:07[39m",
+    [34mid[39m: [35m1[39m,
+    +[1mprofile_photo_url[22m: "[32mhttps://ui-avatars.com/api/?name=A&color=7F9CF5&background=EBF4FF[39m",
+  }
+
