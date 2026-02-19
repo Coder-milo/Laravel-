@@ -18,17 +18,20 @@ const confirmingProductDeletion = ref(false);
 const productToDelete = ref(null);
 const managingProduct = ref(false);
 const editingProduct = ref(null);
+const imagePreview = ref(null);
 
 const form = useForm({
     name: '',
     description: '',
     price: '',
+    image: null,
 });
 
 const deleteForm = useForm({});
 
 const createProduct = () => {
     editingProduct.value = null;
+    imagePreview.value = null;
     form.reset();
     managingProduct.value = true;
 };
@@ -38,18 +41,35 @@ const editProduct = (product) => {
     form.name = product.name;
     form.description = product.description;
     form.price = product.price;
+    form.image = null;
+    imagePreview.value = product.image_url || null;
     managingProduct.value = true;
+};
+
+const handleImageChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+        form.image = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            imagePreview.value = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
 };
 
 const saveProduct = () => {
     if (editingProduct.value) {
-        form.put(route('products.update', editingProduct.value), { // Fixed route name to standard resource route
+        form.post(route('products.update', editingProduct.value), {
             preserveScroll: true,
+            forceFormData: true,
+            method: 'put',
             onSuccess: () => closeModal(),
         });
     } else {
         form.post(route('products.store'), {
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: () => closeModal(),
         });
     }
@@ -70,6 +90,7 @@ const deleteProduct = () => {
 const closeModal = () => {
     managingProduct.value = false;
     confirmingProductDeletion.value = false;
+    imagePreview.value = null;
     form.reset();
     deleteForm.reset();
 };
@@ -96,6 +117,7 @@ const closeModal = () => {
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead>
                             <tr>
+                                <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
                                 <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                 <th v-if="$page.props.auth.user.role === 'admin'" class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
                                 <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
@@ -105,6 +127,19 @@ const closeModal = () => {
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
                             <tr v-for="product in products" :key="product.id">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <img
+                                        v-if="product.image_url"
+                                        :src="product.image_url"
+                                        :alt="product.name"
+                                        class="h-12 w-12 rounded-lg object-cover"
+                                    />
+                                    <div v-else class="h-12 w-12 rounded-lg bg-gray-100 flex items-center justify-center">
+                                        <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap">{{ product.name }}</td>
                                 <td v-if="$page.props.auth.user.role === 'admin'" class="px-6 py-4 whitespace-nowrap">
                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full" :class="product.user_id === $page.props.auth.user.id ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'">
@@ -119,7 +154,7 @@ const closeModal = () => {
                                 </td>
                             </tr>
                             <tr v-if="products.length === 0">
-                                <td :colspan="$page.props.auth.user.role === 'admin' ? 5 : 4" class="px-6 py-4 text-center text-gray-500">No products found.</td>
+                                <td :colspan="$page.props.auth.user.role === 'admin' ? 6 : 5" class="px-6 py-4 text-center text-gray-500">No products found.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -168,6 +203,26 @@ const closeModal = () => {
                             class="mt-1 block w-full"
                         />
                         <InputError :message="form.errors.price" class="mt-2" />
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div>
+                        <InputLabel for="image" value="Product Image (optional)" />
+                        <div class="mt-1 flex items-center gap-4">
+                            <div v-if="imagePreview" class="shrink-0">
+                                <img :src="imagePreview" alt="Preview" class="h-20 w-20 rounded-lg object-cover" />
+                            </div>
+                            <div v-else class="h-20 w-20 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
+                                <svg class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <label class="cursor-pointer bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus-within:outline-none">
+                                {{ imagePreview ? 'Change Image' : 'Upload Image' }}
+                                <input id="image" type="file" accept="image/*" class="sr-only" @change="handleImageChange" />
+                            </label>
+                        </div>
+                        <InputError :message="form.errors.image" class="mt-2" />
                     </div>
                 </div>
             </template>

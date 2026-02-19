@@ -19,6 +19,7 @@
         "@tailwindcss/typography": "^0.5.10",
         "@types/node": "^22.13.5",
         "@vitejs/plugin-react": "^4.x",
+        "@vitejs/plugin-vue": "^6.0.4",
         "autoprefixer": "^10.4.16",
         "babel-plugin-react-compiler": "^1.0.0",
         "eslint": "^9.17.0",

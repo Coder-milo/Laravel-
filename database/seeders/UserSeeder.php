@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -12,6 +12,16 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        // Admin user
+        User::factory()->admin()->create([
+            'name' => 'Admin User',
+            'email' => 'admin@example.com',
+        ]);
+
+        // Regular user
+        User::factory()->create([
+            'name' => 'Regular User',
+            'email' => 'user@example.com',
+        ]);
     }
 }
